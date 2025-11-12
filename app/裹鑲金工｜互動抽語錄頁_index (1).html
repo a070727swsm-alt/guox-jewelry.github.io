@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>裹鑲金工｜心語抽籤</title>
+  <meta name="description" content="裹鑲金工—掃描抽取今日心語，讓金屬與火焰為你說一句話。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Unna:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --brand-blue:#bcc0a6; /* 裹鑲金工品牌色 */
+      --ink:#0b0d0e;
+      --paper:#F7F7F5;
+      --metal:#c3c7cd; /* 霧銀 */
+      --accent:#111;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background:radial-gradient(1200px 800px at 80% 10%, #e9eef2 0%, #f6f7f8 40%, #ffffff 100%);
+      color:var(--ink);
+      font-family:"Noto Sans TC", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      display:flex; align-items:center; justify-content:center; padding:24px;
+    }
+    .card{
+      width:min(720px,100%); background:white; border-radius:28px; padding:28px 24px; box-shadow:0 20px 60px rgba(0,0,0,.08), inset 0 0 0 1px rgba(12,18,28,.06);
+    }
+    header{display:flex; justify-content:space-between; align-items:flex-start; gap:16px}
+    .brand{display:flex; align-items:center; gap:12px}
+    .logo{width:44px; height:44px; border-radius:12px; background:linear-gradient(145deg, var(--brand-blue), #d5d7c1); box-shadow:inset 0 0 0 2px rgba(255,255,255,.6), 0 6px 14px rgba(188,192,166,.35)}
+    h1{margin:0; font-size:20px; letter-spacing:.02em}
+    .sub{opacity:.64; font-size:13px}
+    .pill{background:linear-gradient(180deg, #ffffff, #f3f4f6); border:1px solid rgba(10,12,14,.08); border-radius:999px; padding:8px 12px; font-size:12px}
+
+    .machine{
+      position:relative; margin:28px auto 16px; width:min(560px, 100%); height:300px;
+      background:linear-gradient(180deg, #eef3f7, #fafafa); border-radius:24px; border:1px solid rgba(0,0,0,.06);
+      box-shadow:inset 0 6px 24px rgba(0,0,0,.06);
+    }
+    .slot{position:absolute; top:18px; left:50%; transform:translateX(-50%); width:62%; height:10px; background:linear-gradient(180deg,#777,#222); border-radius:6px; box-shadow:0 6px 12px rgba(0,0,0,.2)}
+    .panel{position:absolute; top:44px; left:50%; transform:translateX(-50%); width:80%; height:180px; background:linear-gradient(180deg, #ffffff, #f4f5f6); border-radius:18px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+
+    .slip{position:absolute; left:50%; transform:translateX(-50%) translateY(120%);
+      width:78%; max-width:460px; background:var(--paper); color:#1a1b1b;
+      border-radius:16px; border:1px solid rgba(0,0,0,.08); padding:24px; text-align:center;
+      font-family:"Unna", serif; font-size:22px; line-height:1.5; letter-spacing:.01em;
+      box-shadow:0 12px 30px rgba(0,0,0,.1);
+    }
+    .slip .tag{font-family:"Noto Sans TC"; font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:#666; margin-bottom:6px}
+    .slip .quote{font-size:24px}
+    .slip .meta{margin-top:12px; font-size:12px; color:#6b7280}
+
+    .slip.reveal{animation:rise 1.2s cubic-bezier(.2,.8,.2,1) forwards}
+    @keyframes rise{0%{transform:translateX(-50%) translateY(120%) rotate(0.6deg)} 70%{transform:translateX(-50%) translateY(-6%) rotate(-0.4deg)} 100%{transform:translateX(-50%) translateY(0) rotate(0deg)}}
+
+    .actions{display:flex; gap:12px; justify-content:center; margin:8px 0 4px}
+    .btn{
+      appearance:none; border:0; padding:12px 16px; border-radius:12px; cursor:pointer; font-weight:600; letter-spacing:.02em;
+      background:linear-gradient(180deg, var(--brand-blue), #a8ac8f); color:#06202e; box-shadow:0 8px 18px rgba(188,192,166,.35), inset 0 0 0 1px rgba(255,255,255,.6);
+    }
+    .btn:active{transform:translateY(1px)}
+    .btn.secondary{background:linear-gradient(180deg, #fff, #f3f4f6); color:#101417; box-shadow:0 8px 18px rgba(10,10,10,.05), inset 0 0 0 1px rgba(15,18,20,.12)}
+
+    .foot{display:flex; justify-content:space-between; gap:12px; align-items:center; margin-top:16px; flex-wrap:wrap}
+    .foot small{opacity:.7}
+
+    canvas#confetti{position:absolute; inset:0; pointer-events:none}
+
+    @media (max-width:480px){
+      .slip{font-size:20px}
+      .slip .quote{font-size:22px}
+      .panel{height:170px}
+      .machine{height:290px}
+    }
+  </style>
+</head>
+<body>
+  <div class="card" role="application" aria-label="裹鑲金工 心語抽籤">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>裹鑲金工｜心語抽籤</h1>
+          <div class="sub">掃描包裝 QR → 抽出今日專屬語錄</div>
+        </div>
+      </div>
+      <div class="pill">ver. 1.0 · beta</div>
+    </header>
+
+    <section class="machine" aria-live="polite">
+      <canvas id="confetti"></canvas>
+      <div class="slot"></div>
+      <div class="panel"></div>
+      <article id="slip" class="slip" hidden>
+        <div class="tag" id="slipTag">今日心語</div>
+        <div class="quote" id="slipQuote">—</div>
+        <div class="meta" id="slipMeta">#裹鑲語錄抽籤</div>
+      </article>
+    </section>
+
+    <div class="actions">
+      <button id="drawBtn" class="btn" aria-label="抽一張">抽一張</button>
+      <button id="againBtn" class="btn secondary" aria-label="再抽一次" disabled>再抽一次</button>
+      <button id="shareBtn" class="btn secondary" aria-label="分享此語錄" disabled>分享</button>
+      <button id="copyBtn" class="btn secondary" aria-label="複製文字" disabled>複製文字</button>
+    </div>
+
+    <div class="foot">
+      <small>提示：可在網址後加 <code>?theme=brave</code> 或 <code>?theme=heal</code> 指定主題。</small>
+      <small>© 裹鑲金工 GuoXiang Metalwork</small>
+    </div>
+  </div>
+
+  <script>
+    const QUOTES = {
+      default: [
+        { text: "火焰鍛造的，不只是金屬，還有你的勇氣。", tag: "勇氣" },
+        { text: "世界很吵，但金屬懂你的沉默。", tag: "靜心" },
+        { text: "每一道打磨，都是與生活和解的過程。", tag: "療癒" },
+        { text: "把日子戴上手，讓光替你說話。", tag: "日常" },
+        { text: "你走過的火，都會成為你身上的光。", tag: "重生" },
+        { text: "手作不是慢，是忠於每一次呼吸。", tag: "手作" },
+        { text: "今天也把心收邊，再開始。", tag: "重新開始" },
+      ]
+    };
+
+    const slip = document.getElementById('slip');
+    const slipTag = document.getElementById('slipTag');
+    const slipQuote = document.getElementById('slipQuote');
+    const slipMeta = document.getElementById('slipMeta');
+    const drawBtn = document.getElementById('drawBtn');
+    const againBtn = document.getElementById('againBtn');
+    const shareBtn = document.getElementById('shareBtn');
+    const copyBtn = document.getElementById('copyBtn');
+
+    const pick = (list)=> list[Math.floor(Math.random()*list.length)];
+
+    function draw(){
+      const pool = QUOTES.default;
+      const q = pick(pool);
+      slipTag.textContent = q.tag ? `#${q.tag}` : '今日心語';
+      slipQuote.textContent = q.text;
+      slipMeta.textContent = '#裹鑲語錄抽籤';
+
+      slip.hidden = false;
+      slip.classList.remove('reveal');
+      void slip.offsetWidth;
+      slip.classList.add('reveal');
+      fireConfetti();
+
+      againBtn.disabled = false;
+      shareBtn.disabled = false;
+      copyBtn.disabled = false;
+      drawBtn.disabled = true;
+      setTimeout(()=> drawBtn.disabled = false, 800);
+    }
+
+    drawBtn.addEventListener('click', draw);
+    againBtn.addEventListener('click', draw);
+
+    copyBtn.addEventListener('click', async ()=>{
+      const text = `${slipQuote.textContent} — ${slipTag.textContent}｜裹鑲金工`;
+      try{ await navigator.clipboard.writeText(text); copyBtn.textContent='已複製'; setTimeout(()=>copyBtn.textContent='複製文字',1400);}catch(e){ alert('無法複製，請手動選取文字'); }
+    });
+
+    shareBtn.addEventListener('click', async ()=>{
+      const text = `${slipQuote.textContent}\n${slipTag.textContent}｜裹鑲金工 #裹鑲語錄抽籤`;
+      if(navigator.share){
+        try{ await navigator.share({ title:'裹鑲金工｜心語抽籤', text, url: location.href }); }catch(e){}
+      }else{
+        try{ await navigator.clipboard.writeText(`${text}\n${location.href}`); alert('連結與語錄已複製，前往社群貼上即可'); }catch(e){ alert('此裝置不支援分享，已複製文字'); }
+      }
+    });
+
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    let W=0,H=0; function resize(){W=canvas.width=canvas.offsetWidth; H=canvas.height=canvas.offsetHeight} resize();
+    new ResizeObserver(resize).observe(canvas);
+
+    function fireConfetti(){
+      const pieces = Array.from({length: 60}, ()=>({
+        x: W/2 + (Math.random()*80-40), y: H*0.25, r: Math.random()*6+3,
+        vx: (Math.random()-.5)*3, vy: (Math.random()*-2-2), g: .08+Math.random()*.08,
+        a: 1, hue: 75 + Math.floor(Math.random()*10)
+      }));
+      let t=0;
+      const tick = ()=>{
+        t++; ctx.clearRect(0,0,W,H);
+        pieces.forEach(p=>{
+          p.vy += p.g; p.x += p.vx; p.y += p.vy; p.a -= .012;
+          ctx.globalAlpha = Math.max(p.a,0);
+          ctx.fillStyle = `hsl(${p.hue}, 25%, ${60+Math.random()*20}%)`;
+          ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+        });
+        if(t<160) requestAnimationFrame(tick); else ctx.clearRect(0,0,W,H);
+      };
+      tick();
+    }
+
+    draw();
+  </script>
+</body>
+</html>
